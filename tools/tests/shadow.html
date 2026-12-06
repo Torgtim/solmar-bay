@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><body style="margin:0"><canvas id="c" width="640" height="360"></canvas>
+<script type="importmap">{ "imports": { "three": "../../lib/three.module.js", "three/addons/": "../../lib/addons/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+const type = new URLSearchParams(location.search).get('t') || 'pcf';
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c') });
+r.shadowMap.enabled = true;
+r.shadowMap.type = type === 'basic' ? THREE.BasicShadowMap : type === 'vsm' ? THREE.VSMShadowMap : THREE.PCFShadowMap;
+const s = new THREE.Scene(); s.background = new THREE.Color(0x88aacc);
+const cam = new THREE.PerspectiveCamera(50, 16/9, 0.1, 100); cam.position.set(6, 6, 10); cam.lookAt(0, 0, 0);
+const g = new THREE.Mesh(new THREE.PlaneGeometry(20, 20).rotateX(-Math.PI/2), new THREE.MeshStandardMaterial({ color: 0xffffff })); g.receiveShadow = true; s.add(g);
+const b = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshStandardMaterial({ color: 0xff4444 })); b.position.y = 1; b.castShadow = true; s.add(b);
+const l = new THREE.DirectionalLight(0xffffff, 3); l.position.set(-5, 8, 3); l.castShadow = true; s.add(l);
+s.add(new THREE.AmbientLight(0xffffff, 0.3));
+r.render(s, cam);
+document.title = 'done';
+</script></body></html>

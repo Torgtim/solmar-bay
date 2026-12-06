@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#081016">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Solmar Bay — an open-world driving and exploration game that runs in the browser on PC and mobile.">
+<title>Solmar Bay</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./lib/three.module.js",
+    "three/addons/": "./lib/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="game" tabindex="0"></canvas>
+
+<!-- Loading -->
+<section id="loading" class="screen">
+  <div class="sunset"></div>
+  <div class="logo">
+    <span class="logo-main">SOLMAR</span>
+    <span class="logo-script">Bay</span>
+  </div>
+  <div class="loader">
+    <div class="bar"><i id="load-bar"></i></div>
+    <p id="load-text">Starting engine…</p>
+  </div>
+  <p class="tip" id="load-tip"></p>
+</section>
+
+<!-- Start -->
+<section id="start" class="screen hidden">
+  <div class="sunset dim"></div>
+  <div class="logo small">
+    <span class="logo-main">SOLMAR</span>
+    <span class="logo-script">Bay</span>
+  </div>
+  <button id="start-btn" class="cta">PLAY</button>
+  <div class="controls-help">
+    <div class="pc-only">
+      <h3>On foot</h3>
+      <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Shift</kbd> sprint · <kbd>Ctrl</kbd> walk · <kbd>Space</kbd> jump · <kbd>F</kbd> enter vehicle / shop · Mouse to look</p>
+      <h3>Weapons</h3>
+      <p>Right mouse aim · Left mouse shoot · <kbd>Q</kbd> next weapon · <kbd>1</kbd>–<kbd>5</kbd> select · <kbd>R</kbd> reload</p>
+      <h3>Driving</h3>
+      <p><kbd>W</kbd> gas · <kbd>S</kbd> brake/reverse · <kbd>A</kbd><kbd>D</kbd> steer · <kbd>Space</kbd> handbrake · <kbd>H</kbd> horn · <kbd>V</kbd> camera · <kbd>C</kbd> look back · <kbd>R</kbd> reset car</p>
+      <p class="muted">Gamepads work too. <kbd>Esc</kbd> opens the menu.</p>
+    </div>
+    <div class="touch-only">
+      <p>Left thumb moves and steers. Drag on the right side to look around. Buttons change when you are in a car. With a weapon out, FIRE auto-aims at the nearest target.</p>
+      <p class="muted">Best in landscape and full screen.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Rotate hint (portrait phones) -->
+<section id="rotate" class="screen hidden">
+  <div class="rotate-icon"></div>
+  <p>Turn your phone sideways</p>
+</section>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="radar-wrap">
+    <canvas id="radar" width="256" height="256"></canvas>
+    <div id="bars"><div class="bar hp"><i id="hp-bar"></i></div><div class="bar ar"><i id="ar-bar"></i></div></div>
+  </div>
+  <div id="top-right">
+    <div id="clock">17:30</div>
+    <div id="money">$5,000</div>
+    <div id="wanted" aria-label="Wanted level"></div>
+    <div id="weapon" class="hidden"><div class="w-name" id="w-name"></div><div class="w-ammo" id="w-ammo"></div></div>
+  </div>
+  <div id="crosshair" class="hidden"><i></i><i></i><i></i><i></i></div>
+  <div id="status" class="hidden"><div class="status-big" id="status-big"></div><div class="status-small" id="status-small"></div></div>
+  <div id="speedo" class="hidden">
+    <svg viewBox="0 0 120 120" class="rpm"><circle class="track" cx="60" cy="60" r="52"></circle><circle id="rpm-arc" class="arc" cx="60" cy="60" r="52"></circle></svg>
+    <div class="num" id="speed-num">0</div>
+    <div class="unit" id="speed-unit">KM/H</div>
+    <div class="gear" id="gear">N</div>
+  </div>
+  <div id="area"><div class="area-name" id="area-name"></div><div class="street-name" id="street-name"></div></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="notes"></div>
+  <div id="fps" class="hidden"></div>
+  <div id="vignette"></div>
+</div>
+
+<!-- Touch controls -->
+<div id="touch" class="hidden">
+  <div id="stick-zone"></div>
+  <div id="look-zone"></div>
+  <div id="stick" class="hidden"><div id="stick-knob"></div></div>
+  <div class="tbtn-group foot">
+    <button class="tbtn big" data-act="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 4l6 7h-4v7h-4v-7H6z"/></svg></button>
+    <button class="tbtn" data-act="sprint" aria-label="Sprint"><svg viewBox="0 0 24 24"><path d="M13 3l-2 6h4l-6 12 2-8H7l3-10z"/></svg></button>
+    <button class="tbtn ctx hidden" data-act="interact" id="tbtn-enter" aria-label="Enter vehicle"><svg viewBox="0 0 24 24"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11v6.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V16H8v1.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zm2.2-.5h9.6L15.6 7.3H8.4zM7.5 14a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4zm9 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg></button>
+  </div>
+  <div class="tbtn-group drive hidden">
+    <button class="tbtn pedal gas" data-act="gas" aria-label="Accelerate">GAS</button>
+    <button class="tbtn pedal brake" data-act="brake" aria-label="Brake">BRAKE</button>
+    <button class="tbtn" data-act="handbrake" aria-label="Handbrake">HB</button>
+    <button class="tbtn small" data-act="interact" aria-label="Exit vehicle">EXIT</button>
+    <button class="tbtn small" data-act="horn" aria-label="Horn">HORN</button>
+  </div>
+  <div class="tbtn-group weapon hidden">
+    <button class="tbtn big fire" data-act="fire" aria-label="Fire">FIRE</button>
+    <button class="tbtn small" data-act="aim" data-toggle="1" aria-label="Aim">AIM</button>
+    <button class="tbtn small" data-act="nextWeapon" aria-label="Switch weapon">WPN</button>
+    <button class="tbtn small" data-act="reload" aria-label="Reload">RLD</button>
+  </div>
+  <div class="tbtn-top">
+    <button class="tbtn tiny" data-act="nextWeapon" id="tbtn-wpn" aria-label="Weapon">GUN</button>
+    <button class="tbtn tiny" data-act="camera" aria-label="Camera">CAM</button>
+    <button class="tbtn tiny" data-act="pause" aria-label="Menu">II</button>
+  </div>
+</div>
+
+<!-- Shop -->
+<section id="shop" class="screen hidden">
+  <div class="panel shop-panel">
+    <header><h2 id="shop-title">Shop</h2><span id="shop-money"></span></header>
+    <p class="shop-sub" id="shop-sub"></p>
+    <div id="shop-items" class="shop-items"></div>
+    <button class="cta small" id="shop-close">LEAVE</button>
+  </div>
+</section>
+
+<!-- Pause / settings -->
+<section id="pause" class="screen hidden">
+  <div class="panel">
+    <header>
+      <div class="logo tiny"><span class="logo-main">SOLMAR</span><span class="logo-script">Bay</span></div>
+      <nav>
+        <button data-tab="game" class="active">Game</button>
+        <button data-tab="graphics">Graphics</button>
+        <button data-tab="controls">Controls</button>
+        <button data-tab="audio">Audio</button>
+        <button data-tab="about">About</button>
+      </nav>
+    </header>
+    <div class="tab" data-tab="game">
+      <button class="cta" id="resume-btn">RESUME</button>
+      <label class="row">Time of day <input type="range" id="set-time" min="0" max="24" step="0.25"><span id="set-time-val"></span></label>
+      <label class="row">Clock speed <select id="set-timescale"><option value="0">Frozen</option><option value="1">Normal (48 min day)</option><option value="4">Fast</option></select></label>
+      <div class="row buttons"><button id="respawn-btn">Respawn on the beach</button><button id="fullscreen-btn">Full screen</button></div>
+    </div>
+    <div class="tab hidden" data-tab="graphics">
+      <label class="row">Quality preset <select id="set-quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+      <label class="row">Render scale <input type="range" id="set-scale" min="0.5" max="1" step="0.05"><span id="set-scale-val"></span></label>
+      <label class="row">Dynamic resolution <input type="checkbox" id="set-dynres"></label>
+      <label class="row">Field of view <input type="range" id="set-fov" min="55" max="90" step="1"><span id="set-fov-val"></span></label>
+      <label class="row">Show FPS <input type="checkbox" id="set-fps"></label>
+      <p class="muted">Texture detail follows the preset you start with. Reload after changing it to update textures.</p>
+    </div>
+    <div class="tab hidden" data-tab="controls">
+      <label class="row">Mouse sensitivity <input type="range" id="set-mouse" min="0.2" max="3" step="0.05"><span id="set-mouse-val"></span></label>
+      <label class="row">Touch look sensitivity <input type="range" id="set-touch" min="0.3" max="3" step="0.05"><span id="set-touch-val"></span></label>
+      <label class="row">Invert look Y <input type="checkbox" id="set-invert"></label>
+      <label class="row">Speed units <select id="set-units"><option value="kmh">km/h</option><option value="mph">mph</option></select></label>
+      <div class="keys">
+        <p><kbd>W A S D</kbd> move / drive · <kbd>Shift</kbd> sprint · <kbd>Ctrl</kbd> walk · <kbd>Space</kbd> jump / handbrake</p>
+        <p><kbd>F</kbd> enter / exit · <kbd>H</kbd> horn · <kbd>V</kbd> camera · <kbd>C</kbd> look back · <kbd>R</kbd> reset car · <kbd>Esc</kbd> menu</p>
+        <p>Gamepad: left stick move · right stick look · RT/LT gas/brake · A jump · B handbrake · Y enter/exit · X sprint</p>
+      </div>
+    </div>
+    <div class="tab hidden" data-tab="audio">
+      <label class="row">Master volume <input type="range" id="set-volume" min="0" max="1" step="0.05"><span id="set-volume-val"></span></label>
+    </div>
+    <div class="tab hidden" data-tab="about">
+      <p><b>Solmar Bay</b> — stage 1: the city, the beach and the cars.</p>
+      <p>Every model, texture and sound is generated by the game's own code. Built with three.js and Rapier. See CREDITS.md for licences.</p>
+    </div>
+  </div>
+</section>
+
+<div id="fade"></div>
+<noscript>This game needs JavaScript and WebGL.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

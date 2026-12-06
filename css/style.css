@@ -1,0 +1,257 @@
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("../assets/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("../assets/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 700; font-display: swap; src: url("../assets/fonts/inter-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 800; font-display: swap; src: url("../assets/fonts/inter-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Bebas Neue"; font-display: swap; src: url("../assets/fonts/bebas-neue-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Pacifico"; font-display: swap; src: url("../assets/fonts/pacifico-latin-400-normal.woff2") format("woff2"); }
+
+:root {
+  --coral: #ff6f5e;
+  --teal: #29c7b8;
+  --gold: #ffc15e;
+  --ink: #081016;
+  --panel: rgba(8, 14, 20, 0.86);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: #000; color: #fff;
+  font-family: "Inter", system-ui, sans-serif; -webkit-user-select: none; user-select: none;
+  touch-action: none; overscroll-behavior: none;
+}
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+.hidden { display: none !important; }
+button { font-family: inherit; }
+kbd {
+  display: inline-block; min-width: 1.6em; padding: 0.1em 0.45em; margin: 0 0.1em; border-radius: 4px;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); font: 600 0.8em "Inter", sans-serif; text-align: center;
+}
+.muted { opacity: 0.6; }
+
+/* ---------- screens ---------- */
+.screen {
+  position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 20; text-align: center; padding: calc(16px + var(--safe-t)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l));
+}
+#loading { background: #0b0d16; }
+.sunset {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(ellipse 60% 35% at 50% 72%, rgba(255,193,94,0.95), rgba(255,111,94,0.55) 45%, transparent 75%),
+    linear-gradient(180deg, #0d1330 0%, #2b2050 32%, #8a3a5c 55%, #ff7a52 70%, #0a1622 71%, #07121b 100%);
+}
+.sunset::after { /* palm silhouettes, drawn with CSS so no image asset is needed */
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 12% 66%, #04080d 0 1.4%, transparent 1.5%),
+    linear-gradient(100deg, transparent 11.6%, #04080d 11.7% 12.3%, transparent 12.4%) 0 66% / 100% 34% no-repeat,
+    radial-gradient(circle at 86% 62%, #04080d 0 1.2%, transparent 1.3%),
+    linear-gradient(80deg, transparent 86.2%, #04080d 86.3% 86.8%, transparent 86.9%) 0 62% / 100% 38% no-repeat;
+  opacity: 0.9;
+}
+.sunset.dim { filter: brightness(0.55) saturate(1.1); }
+.logo { position: relative; display: flex; flex-direction: column; align-items: center; line-height: 0.8; margin-bottom: 7vh; }
+.logo-main {
+  font-family: "Bebas Neue", Impact, sans-serif; font-size: clamp(64px, 15vw, 170px); letter-spacing: 0.06em; color: #fff;
+  text-shadow: 0 0 2px #fff, 0 4px 0 rgba(0,0,0,0.35), 0 0 40px rgba(41,199,184,0.45);
+}
+.logo-script {
+  font-family: "Pacifico", cursive; font-size: clamp(42px, 8vw, 100px); color: var(--coral); margin-top: -0.32em; transform: rotate(-6deg);
+  text-shadow: 0 0 6px rgba(255,111,94,0.9), 0 0 24px rgba(255,111,94,0.6), 0 3px 0 rgba(0,0,0,0.35);
+}
+.logo.small .logo-main { font-size: clamp(48px, 10vw, 110px); }
+.logo.small .logo-script { font-size: clamp(30px, 5.5vw, 64px); }
+.logo.small { margin-bottom: 3vh; }
+.logo.tiny { flex-direction: row; align-items: baseline; gap: 8px; margin: 0; }
+.logo.tiny .logo-main { font-size: 34px; }
+.logo.tiny .logo-script { font-size: 24px; margin: 0; }
+.loader { width: min(420px, 70vw); }
+.loader .bar { height: 4px; background: rgba(255,255,255,0.15); border-radius: 2px; overflow: hidden; }
+.loader .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--gold)); transition: width 0.2s; }
+#load-text { font-size: 13px; opacity: 0.75; margin-top: 10px; letter-spacing: 0.04em; }
+.tip { position: absolute; bottom: calc(24px + var(--safe-b)); font-size: 13px; opacity: 0.6; max-width: 80vw; }
+
+.cta {
+  font: 400 30px "Bebas Neue", sans-serif; letter-spacing: 0.12em; color: var(--ink); background: #fff; border: 0;
+  padding: 12px 64px 8px; border-radius: 4px; cursor: pointer; box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  transition: transform 0.12s, background 0.12s;
+}
+.cta:hover, .cta:focus-visible { background: var(--gold); transform: scale(1.04); outline: none; }
+.controls-help { margin-top: 4vh; max-width: 760px; font-size: 14px; line-height: 1.7; text-shadow: 0 1px 2px #000; }
+.controls-help h3 { font: 400 20px "Bebas Neue", sans-serif; letter-spacing: 0.1em; margin: 10px 0 0; color: var(--gold); }
+.controls-help p { margin: 2px 0; }
+body.touch .pc-only { display: none; }
+body:not(.touch) .touch-only { display: none; }
+
+#rotate { background: #05090d; z-index: 40; }
+.rotate-icon { width: 54px; height: 90px; border: 4px solid #fff; border-radius: 10px; animation: rot 1.8s ease-in-out infinite; margin-bottom: 18px; }
+@keyframes rot { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+
+#fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.6s; z-index: 30; }
+#fade.on { opacity: 1; }
+
+/* ---------- HUD ---------- */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+#radar-wrap { position: absolute; left: calc(22px + var(--safe-l)); bottom: calc(22px + var(--safe-b)); width: 210px; }
+#radar { width: 210px; height: 210px; display: block; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,0.45); }
+#bars { display: flex; gap: 4px; margin-top: 5px; }
+#bars .bar { height: 7px; background: rgba(0,0,0,0.55); border-radius: 2px; overflow: hidden; }
+#bars .hp { flex: 2; } #bars .ar { flex: 1; }
+#bars i { display: block; height: 100%; width: 100%; transition: width 0.3s; }
+#bars .hp i { background: linear-gradient(90deg, #3fae63, #63d982); }
+#bars .ar i { background: linear-gradient(90deg, #3c7fd6, #6fb2ff); width: 0; }
+#top-right { position: absolute; right: calc(24px + var(--safe-r)); top: calc(18px + var(--safe-t)); text-align: right; }
+#clock { font: 400 30px "Bebas Neue", sans-serif; letter-spacing: 0.06em; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+#money { font: 400 38px "Bebas Neue", sans-serif; color: #74e08b; letter-spacing: 0.04em; margin-top: -6px;
+  text-shadow: 0 0 1px #0a3, 0 2px 4px rgba(0,0,0,0.9); -webkit-text-stroke: 1px rgba(0,40,10,0.6); }
+#speedo { position: absolute; right: calc(28px + var(--safe-r)); bottom: calc(26px + var(--safe-b)); width: 140px; height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#speedo .rpm { position: absolute; inset: 0; transform: rotate(135deg); }
+#speedo .track, #speedo .arc { fill: none; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 245 327; }
+#speedo .track { stroke: rgba(0,0,0,0.45); }
+#speedo .arc { stroke: url(#none); stroke: var(--gold); stroke-dasharray: 0 327; transition: stroke 0.2s; }
+#speedo .num { font: 400 54px "Bebas Neue", sans-serif; line-height: 0.9; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
+#speedo .unit { font: 700 11px "Inter", sans-serif; letter-spacing: 0.18em; opacity: 0.85; text-shadow: 0 1px 3px #000; }
+#speedo .gear { position: absolute; bottom: 10px; font: 400 22px "Bebas Neue", sans-serif; color: var(--gold); text-shadow: 0 1px 3px #000; }
+#area { position: absolute; right: calc(28px + var(--safe-r)); bottom: calc(180px + var(--safe-b)); text-align: right; opacity: 0; transition: opacity 0.8s; }
+#area.show { opacity: 1; }
+.area-name { font: 400 42px "Pacifico", cursive; color: #fff; text-shadow: 0 0 2px #000, 0 3px 10px rgba(0,0,0,0.8); }
+.street-name { font: 400 22px "Bebas Neue", sans-serif; letter-spacing: 0.14em; opacity: 0.9; text-shadow: 0 2px 4px #000; }
+#prompt {
+  position: absolute; left: calc(22px + var(--safe-l)); top: calc(22px + var(--safe-t)); max-width: 360px;
+  background: rgba(0,0,0,0.72); padding: 12px 16px; border-radius: 4px; font-size: 15px; line-height: 1.45;
+}
+#notes { position: absolute; left: calc(22px + var(--safe-l)); top: calc(90px + var(--safe-t)); display: flex; flex-direction: column; gap: 6px; }
+#notes .note { background: rgba(0,0,0,0.72); padding: 8px 12px; border-radius: 4px; font-size: 14px; animation: notein 0.3s ease-out; }
+@keyframes notein { from { transform: translateX(-20px); opacity: 0; } }
+#fps { position: absolute; left: 50%; top: calc(6px + var(--safe-t)); transform: translateX(-50%); font: 600 12px "Inter", monospace; background: rgba(0,0,0,0.5); padding: 2px 8px; border-radius: 3px; }
+#vignette { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(190,0,0,0.55) 100%); transition: opacity 0.2s; }
+
+/* ---------- touch controls ---------- */
+#touch { position: fixed; inset: 0; z-index: 11; pointer-events: none; }
+#stick-zone { position: absolute; left: 0; bottom: 0; width: 42%; height: 72%; pointer-events: auto; }
+#look-zone { position: absolute; right: 0; top: 0; width: 58%; height: 100%; pointer-events: auto; }
+#stick { position: absolute; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); background: rgba(0,0,0,0.18); pointer-events: none; }
+#stick-knob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(255,255,255,0.55); box-shadow: 0 2px 10px rgba(0,0,0,0.4); }
+.tbtn-group { position: absolute; right: calc(18px + var(--safe-r)); bottom: calc(18px + var(--safe-b)); pointer-events: none; width: 250px; height: 250px; }
+.tbtn {
+  position: absolute; pointer-events: auto; width: 66px; height: 66px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45);
+  background: rgba(10,16,22,0.42); color: #fff; font: 700 13px "Inter", sans-serif; letter-spacing: 0.04em; display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); touch-action: none;
+}
+.tbtn svg { width: 30px; height: 30px; fill: #fff; }
+.tbtn.active { background: rgba(255,255,255,0.4); border-color: #fff; }
+.tbtn.big { width: 86px; height: 86px; }
+.tbtn.small { width: 54px; height: 54px; font-size: 11px; }
+.tbtn.tiny { width: 44px; height: 44px; font-size: 11px; }
+.tbtn.ctx { border-color: var(--gold); box-shadow: 0 0 18px rgba(255,193,94,0.65); animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 4px rgba(255,193,94,0.3); } }
+.foot [data-act="jump"] { right: 0; bottom: 0; }
+.foot [data-act="sprint"] { right: 100px; bottom: 6px; }
+.foot [data-act="interact"] { right: 14px; bottom: 104px; }
+.tbtn.pedal { border-radius: 14px; font-size: 14px; }
+.drive .gas { right: 0; bottom: 0; width: 92px; height: 120px; background: rgba(30,120,60,0.4); }
+.drive .brake { right: 106px; bottom: 0; width: 84px; height: 84px; background: rgba(150,40,40,0.4); }
+.drive [data-act="handbrake"] { right: 120px; bottom: 98px; }
+.drive [data-act="interact"] { right: 20px; bottom: 136px; }
+.drive [data-act="horn"] { right: 196px; bottom: 16px; }
+.tbtn-top { position: absolute; right: calc(16px + var(--safe-r)); top: calc(110px + var(--safe-t)); display: flex; gap: 10px; }
+.tbtn-top .tbtn { position: static; }
+
+body.touch #radar-wrap { width: 150px; left: calc(14px + var(--safe-l)); top: calc(12px + var(--safe-t)); bottom: auto; }
+body.touch #radar { width: 150px; height: 150px; }
+body.touch #prompt { left: auto; right: 50%; transform: translateX(50%); top: calc(10px + var(--safe-t)); font-size: 13px; }
+body.touch #notes { left: calc(180px + var(--safe-l)); top: calc(14px + var(--safe-t)); }
+body.touch #speedo { right: auto; left: calc(50% - 70px); bottom: calc(-8px + var(--safe-b)); transform: scale(0.68); }
+body.touch #area { right: 50%; transform: translateX(50%); bottom: auto; top: calc(58px + var(--safe-t)); text-align: center; }
+body.touch .area-name { font-size: 30px; }
+body.touch .street-name { font-size: 18px; }
+body.touch #clock { font-size: 24px; }
+body.touch #money { font-size: 28px; }
+
+/* ---------- pause menu ---------- */
+#pause { background: rgba(3,7,11,0.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#pause .panel {
+  width: min(720px, 100%); max-height: 100%; overflow: auto; background: var(--panel); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px; padding: 18px 24px 24px; text-align: left; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+#pause header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+#pause nav { display: flex; gap: 4px; flex-wrap: wrap; }
+#pause nav button { background: none; border: 0; color: #fff; opacity: 0.6; font: 400 20px "Bebas Neue", sans-serif; letter-spacing: 0.08em; padding: 6px 10px; cursor: pointer; border-bottom: 2px solid transparent; }
+#pause nav button.active { opacity: 1; border-color: var(--gold); }
+#pause .tab .cta { margin-bottom: 16px; }
+.row { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 15px; }
+.row input[type=range] { flex: 1; max-width: 300px; accent-color: var(--gold); }
+.row span { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; opacity: 0.8; }
+.row select { background: #121c25; color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; padding: 6px 8px; font: inherit; }
+.row input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--gold); }
+.row.buttons { justify-content: flex-start; flex-wrap: wrap; }
+.row.buttons button, .tab > button:not(.cta) { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; padding: 8px 14px; cursor: pointer; font-size: 14px; }
+.keys p { font-size: 13px; line-height: 1.8; margin: 8px 0; opacity: 0.85; }
+
+@media (max-height: 500px) {
+  .logo { margin-bottom: 3vh; }
+  .controls-help { margin-top: 2vh; font-size: 12px; }
+  #pause .panel { padding: 10px 16px 16px; }
+  .row { padding: 6px 0; }
+}
+
+/* ---------- combat HUD ---------- */
+#wanted { display: flex; justify-content: flex-end; gap: 4px; margin-top: 2px; min-height: 26px; }
+#wanted .star { width: 24px; height: 24px; background: rgba(255,255,255,0.18); clip-path: polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }
+#wanted .star.on { background: #fff; filter: drop-shadow(0 0 4px rgba(255,255,255,0.7)); }
+#wanted.flash .star.on { animation: starflash 0.6s steps(2) infinite; }
+@keyframes starflash { 50% { background: rgba(255,255,255,0.25); } }
+#weapon { text-align: right; margin-top: 6px; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+#weapon .w-name { font: 400 20px "Bebas Neue", sans-serif; letter-spacing: 0.08em; color: #fff; }
+#weapon .w-ammo { font: 400 30px "Bebas Neue", sans-serif; color: #fff; line-height: 1; }
+#weapon .w-ammo small { font-size: 18px; color: rgba(255,255,255,0.65); }
+#weapon.reloading .w-ammo { color: var(--gold); }
+#crosshair { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+#crosshair i { position: absolute; background: #fff; box-shadow: 0 0 2px rgba(0,0,0,0.9); transition: transform 0.08s; }
+#crosshair i:nth-child(1), #crosshair i:nth-child(2) { width: 2px; height: 8px; left: -1px; }
+#crosshair i:nth-child(3), #crosshair i:nth-child(4) { width: 8px; height: 2px; top: -1px; }
+#crosshair i:nth-child(1) { top: calc(-10px - var(--gap, 4px)); }
+#crosshair i:nth-child(2) { top: calc(2px + var(--gap, 4px)); }
+#crosshair i:nth-child(3) { left: calc(-10px - var(--gap, 4px)); }
+#crosshair i:nth-child(4) { left: calc(2px + var(--gap, 4px)); }
+#crosshair.lock i { background: #ff5a4a; }
+#crosshair.hit i { background: #ffd36b; }
+#status { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(0,0,0,0.15), rgba(0,0,0,0.6)); }
+#status .status-big { font: 400 86px "Bebas Neue", sans-serif; letter-spacing: 0.08em; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,0.7); animation: notein 0.6s ease-out; }
+#status .status-big.red { color: #ff6b5a; }
+#status .status-big.blue { color: #7fb2ff; }
+#status .status-small { font-size: 16px; color: rgba(255,255,255,0.85); margin-top: 4px; }
+body.touch #status .status-big { font-size: 54px; }
+body.touch #wanted .star { width: 18px; height: 18px; }
+body.touch #weapon .w-ammo { font-size: 22px; }
+body.touch #weapon .w-name { font-size: 15px; }
+/* touch weapon buttons (shown on foot with a gun out) */
+.tbtn-group.weapon { right: calc(250px + var(--safe-r)); height: 190px; width: 200px; }
+body.touch .tbtn-top { top: calc(12px + var(--safe-t)); right: calc(170px + var(--safe-r)); }
+.weapon .fire { right: 0; bottom: 0; background: rgba(170,40,30,0.45); font-size: 14px; }
+.weapon [data-act="aim"] { right: 100px; bottom: 6px; }
+.weapon [data-act="nextWeapon"] { right: 112px; bottom: 74px; }
+.weapon [data-act="reload"] { right: 16px; bottom: 100px; }
+.tbtn.toggled { background: rgba(255,193,94,0.45); border-color: var(--gold); }
+/* ---------- shop ---------- */
+#shop { background: rgba(5,8,14,0.55); z-index: 40; }
+.shop-panel { background: var(--panel); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 18px 22px 20px; text-align: left; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  max-width: 560px; width: calc(100% - 32px); max-height: calc(100% - 32px); display: flex; flex-direction: column; }
+.shop-panel h2 { margin: 0; font: 400 34px "Bebas Neue", sans-serif; letter-spacing: 0.06em; color: var(--gold); }
+.shop-panel header { display: flex; justify-content: space-between; align-items: baseline; }
+#shop-money { font: 400 30px "Bebas Neue", sans-serif; color: #74e08b; }
+.shop-sub { color: rgba(255,255,255,0.7); margin: 0 0 10px; font-size: 14px; }
+.shop-items { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.shop-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; cursor: pointer; color: #fff; font: inherit; text-align: left; }
+.shop-item:hover:not(:disabled), .shop-item:focus-visible { background: rgba(255,255,255,0.14); border-color: var(--gold); outline: none; }
+.shop-item:disabled { opacity: 0.45; cursor: default; }
+.shop-item .swatch { width: 28px; height: 28px; border-radius: 6px; flex: none; border: 1px solid rgba(255,255,255,0.3); }
+.shop-item .info { flex: 1; }
+.shop-item .info b { display: block; font-weight: 600; }
+.shop-item .info span { font-size: 12px; color: rgba(255,255,255,0.65); }
+.shop-item .price { font: 400 22px "Bebas Neue", sans-serif; color: #74e08b; letter-spacing: 0.04em; }
+.cta.small { padding: 10px 26px; font-size: 22px; align-self: center; }
